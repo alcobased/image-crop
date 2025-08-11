@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Image crop</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="controls">
+      <input type="file" id="file" accept="image/*" />
+      <button id="crop-btn">Crop</button>
+    </div>
+    <div id="image-container">
+      <div id="img-selection-box">
+        <div id="img-selection-center-marker" class="marker"></div>
+        <div id="img-selection-top-marker" class="marker marker-vertical"></div>
+        <div
+          id="img-selection-right-marker"
+          class="marker marker-horizontal"
+        ></div>
+        <div
+          id="img-selection-bottom-marker"
+          class="marker marker-vertical"
+        ></div>
+        <div
+          id="img-selection-left-marker"
+          class="marker marker-horizontal"
+        ></div>
+      </div>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>
