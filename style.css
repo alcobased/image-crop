@@ -19,14 +19,12 @@ img {
     max-height: 100%;
     object-fit: cover;
     object-position: center;
-    border: 5px solid #fff;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
     cursor: crosshair;
     user-select: none;
     transition: all 0.3s ease-in-out;
 }
 
-#img-selection-box {
+#img-sel-box {
     display: none;
     position: absolute;
     border: 1px dashed grey;
@@ -34,9 +32,9 @@ img {
     cursor: crosshair;
 }
 
-#img-selection-center-marker {
-    width: 20px;
-    height: 20px;
+#img-sel-center-marker {
+    width: 100px;
+    height: 100px;
     border-radius: 50%;
     top: 50%;
     left: 50%;
@@ -61,25 +59,25 @@ img {
     cursor: ew-resize;
 }
 
-#img-selection-top-marker {
+#img-sel-top-marker {
     top: 0px;
     left: 50%;
     transform: translateX(-50%);
 }
 
-#img-selection-right-marker {
+#img-sel-right-marker {
     top: 50%;
     right: 0px;
     transform: translateY(-50%);
 }
 
-#img-selection-bottom-marker {
+#img-sel-bottom-marker {
     bottom: 0px;
     left: 50%;
     transform: translateX(-50%);
 }
 
-#img-selection-left-marker {
+#img-sel-left-marker {
     top: 50%;
     left: 0px;
     transform: translateY(-50%);

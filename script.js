@@ -2,158 +2,178 @@ console.log("script.js loaded");
 
 const file = document.getElementById("file");
 const cropBtn = document.getElementById("crop-btn");
-const imageContainer = document.getElementById("image-container");
-const imgSelectionBox = document.getElementById("img-selection-box");
-const imgSelectionCenterMarker = document.getElementById(
-  "img-selection-center-marker"
-);
-const imgSelectionTopMarker = document.getElementById(
-  "img-selection-top-marker"
-);
-const imgSelectionRightMarker = document.getElementById(
-  "img-selection-right-marker"
-);
-const imgSelectionBottomMarker = document.getElementById(
-  "img-selection-bottom-marker"
-);
-const imgSelectionLeftMarker = document.getElementById(
-  "img-selection-left-marker"
-);
+const imgContainer = document.getElementById("img-container");
+const imgSelBox = document.getElementById("img-sel-box");
+const imgSelCenterMarker = document.getElementById("img-sel-center-marker");
+const imgSelTopMarker = document.getElementById("img-sel-top-marker");
+const imgSelRightMarker = document.getElementById("img-sel-right-marker");
+const imgSelBottomMarker = document.getElementById("img-sel-bottom-marker");
+const imgSelLeftMarker = document.getElementById("img-sel-left-marker");
 
-let imgMouseDownCoordinates = null;
-let selectionAction = null;
+const imgState = {
+  mouseDownCoordinates: null,
+  selAction: null,
+  selBoxDimmensions: {
+    width: 0,
+    height: 0,
+  },
+  selBoxPosition: {
+    x: 0,
+    y: 0,
+  },
+}
 
 const loadImage = () => {
   const reader = new FileReader();
   reader.readAsDataURL(file.files[0]);
   reader.onload = () => {
     const img = document.createElement("img");
-    img.id = "raw-image";
+    img.id = "image";
     img.src = reader.result;
     img.draggable = false;
-    imageContainer.appendChild(img);
+    imgContainer.appendChild(img);
   };
 };
 
 file.addEventListener("change", loadImage);
 
+
+
+const handleImgMouseDown = (e) => {
+  console.log("mouse down event", e);
+  const target = e.target;
+  imgState.mouseDownCoordinates = { x: e.x, y: e.y };
+  switch (target.id) {
+    case "img":
+      imgState.selAction = "draw";
+      break;
+    case "img-sel-box":
+      imgState.selAction = "draw";
+      break;
+    case "img-sel-center-marker":
+      imgState.selAction = "move";
+      break;
+    case "img-sel-top-marker":
+      imgState.selAction = "resize-top";
+      break;
+    case "img-sel-right-marker":
+      imgState.selAction = "resize-right";
+      break;
+    case "img-sel-bottom-marker":
+      imgState.selAction = "resize-bottom";
+      break;
+    case "img-sel-left-marker":
+      imgState.selAction = "resize-left";
+      break;
+    default:
+      imgState.selAction = null;
+      imgState.mouseDownCoordinates = null;
+      break;
+  }
+};
+
+
 const handleImgMouseMove = (e) => {
-  if (imgMouseDownCoordinates) {
-    const dx = e.x - imgMouseDownCoordinates.x;
-    const dy = e.y - imgMouseDownCoordinates.y;
-    switch (selectionAction) {
-      case "center":
-        moveSelectionBox(e);
+  console.log(`mouse ${imgState.mouseDownCoordinates ? "drag" : "move"} event`, e);
+  if (imgState.mouseDownCoordinates) {
+    switch (imgState.selAction) {
+      case "draw":
+        drawSelBox(e);
         break;
-      case "top":
-        resizeSelectionBoxTop(e);
+      case "move":
+        moveSelBox(e);
         break;
-      case "right":
-        imgSelectionRightMarker.style.left = `${e.x}px`;
-        break;
-      case "bottom":
-        imgSelectionBottomMarker.style.top = `${e.y}px`;
-        break;
-      case "left":
-        imgSelectionLeftMarker.style.left = `${e.x}px`;
+      case "resize-top":
+        resizeSelBoxTop(e);
         break;
       default:
-        drawSelectionBox(dx, dy);
+        console.log("handleImgMouseMove default case, should never happen");
         break;
     }
   }
 };
 
-const handleImgMouseDown = (e) => {
-  const target = e.target;
-  imgMouseDownCoordinates = { x: e.x, y: e.y };
-  switch (target.id) {
-    case "img-selection-center-marker":
-      selectionAction = "center";
-      break;
-    case "img-selection-top-marker":
-      selectionAction = "top";
-      break;
-    case "img-selection-right-marker":
-      selectionAction = "right";
-      break;
-    case "img-selection-bottom-marker":
-      selectionAction = "bottom";
-      break;
-    case "img-selection-left-marker":
-      selectionAction = "left";
-      break;
-    default:
-      selectionAction = null;
-      break;
-  }
+const handleImgMouseUp = (e) => {
+  console.log("mouse up event", e);
+
+  imgState.mouseDownCoordinates = null;
+  imgState.selAction = null;
+  imgState.selBoxDimmensions = {
+    width: imgSelBox.offsetWidth,
+    height: imgSelBox.offsetHeight,
+  };
+  imgState.selBoxPosition = {
+    x: imgSelBox.offsetLeft,
+    y: imgSelBox.offsetTop,
+  };
+}
+
+const drawSelBox = (e) => {
+  const mouseDownCoordinates = imgState.mouseDownCoordinates;
+  const dx = e.x - mouseDownCoordinates.x;
+  const dy = e.y - mouseDownCoordinates.y;
+  imgSelBox.style.display = "block";
+  imgSelBox.style.width = `${Math.abs(dx)}px`;
+  imgSelBox.style.height = `${Math.abs(dy)}px`;
+  imgSelBox.style.left = `${Math.min(mouseDownCoordinates.x, e.x)}px`;
+  imgSelBox.style.top = `${Math.min(mouseDownCoordinates.y, e.y)}px`;
+
 };
 
-const handleImgMouseUp = () => {
-  console.log("Mouse up");
-  imgMouseDownCoordinates = null;
-  selectionAction = null;
+const moveSelBox = (e) => {
+  // must be contained inside the img itself
+  console.log("moveSelBox", e.x, e.y);
+  
+  const minLeft = img.offsetLeft;
+  const minTop = img.offsetTop;
+  const maxLeft = img.offsetLeft + img.offsetWidth - imgSelBox.offsetWidth
+  const maxTop = img.offsetTop + img.offsetHeight - imgSelBox.offsetHeight
+  const eventLeft = e.x - imgSelBox.offsetWidth / 2;
+  const eventTop = e.y - imgSelBox.offsetHeight / 2;
+
+  imgSelBox.style.left = `${Math.max(minLeft, Math.min(maxLeft, eventLeft))}px`;
+  imgSelBox.style.top = `${Math.max(minTop, Math.min(maxTop, eventTop))}px`;
 };
 
-const drawSelectionBox = (dx, dy) => {
-  imgSelectionBox.style.display = "block";
-  imgSelectionBox.style.left = `${
-    dx > 0 ? imgMouseDownCoordinates.x : imgMouseDownCoordinates.x + dx
-  }px`;
-  imgSelectionBox.style.top = `${
-    dy > 0 ? imgMouseDownCoordinates.y : imgMouseDownCoordinates.y + dy
-  }px`;
-  imgSelectionBox.style.width = `${Math.abs(dx)}px`;
-  imgSelectionBox.style.height = `${Math.abs(dy)}px`;
+const resizeSelBoxTop = (e) => {
+  console.log("resize", e.x, e.y);
+
+  imgSelBox.style.top = `${e.y}px`;
+  const dy = mouseDownCoordinates.y - e.y;
+  const currentHeight = parseInt(imgSelBox.style.height);
+  const resizedHeight = currentHeight - dy;
+  console.log(dy, currentHeight, resizedHeight);
+
+  // imgSelBox.style.height = `${currentHeight + dy}px`;
 };
 
-const moveSelectionBox = (e) => {
-  // must be contained inside the imageContainer
-  if (
-    e.x < imageContainer.offsetLeft + imgSelectionBox.offsetWidth / 2 ||
-    e.y < imageContainer.offsetTop + imgSelectionBox.offsetHeight / 2 ||
-    e.x >
-      imageContainer.offsetLeft +
-        imageContainer.offsetWidth -
-        imgSelectionBox.offsetWidth / 2 ||
-    e.y >
-      imageContainer.offsetTop +
-        imageContainer.offsetHeight -
-        imgSelectionBox.offsetHeight / 2
-  ) {
-    return;
-  }
-  imgSelectionBox.style.left = `${e.x - imgSelectionBox.offsetWidth / 2}px`;
-  imgSelectionBox.style.top = `${e.y - imgSelectionBox.offsetHeight / 2}px`;
-};
+const resizeSelBoxRight = (e) => {
 
-const resizeSelectionBoxTop = (e) => {
-  imgSelectionBox.style.top = `${e.y}px`;
-  const dy = e.y - imgMouseDownCoordinates.y;
-  console.log(`offsetHeight: ${imgSelectionBox.offsetHeight}, dy: ${dy}`);
-
-  if (dy > 0) {
-    imgSelectionBox.style.height = `${imgSelectionBox.offsetHeight - 1}px`;
-  } else {
-    imgSelectionBox.style.height = `${imgSelectionBox.offsetHeight + 1}px`;
-  }
 };
 
 const cropImage = () => {
-  if (imgSelectionBox.style.display === "block") {
+  if (imgSelBox.style.display === "block") {
     const canvas = document.createElement("canvas");
-    canvas.width = imgSelectionBox.offsetWidth;
-    canvas.height = imgSelectionBox.offsetHeight;
+    canvas.width = imgSelBox.offsetWidth;
+    canvas.height = imgSelBox.offsetHeight;
     const context = canvas.getContext("2d");
     context.drawImage(imageDiv.children[0], 0, 0);
     context.drawImage(canvas, 0, 0);
   }
-  imgSelectionBox.style.display = "none";
-  imgMouseDownCoordinates = null;
+  imgSelBox.style.display = "none";
+  mouseDownCoordinates = null;
   document.body.appendChild(canvas);
 };
 
-imageContainer.addEventListener("mousemove", handleImgMouseMove);
-imageContainer.addEventListener("mousedown", handleImgMouseDown);
-imageContainer.addEventListener("mouseup", handleImgMouseUp);
+document.addEventListener("mousemove", handleImgMouseMove);
+document.addEventListener("mousedown", handleImgMouseDown);
+document.addEventListener("mouseup", handleImgMouseUp);
 cropBtn.addEventListener("click", cropImage);
+
+// debug image loader
+const imagePath = "img.jpg"
+const img = document.createElement("img");
+img.id = "img";
+img.src = imagePath;
+img.draggable = false;
+imgContainer.appendChild(img);
