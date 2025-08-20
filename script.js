@@ -1,4 +1,3 @@
-console.log("script.js loaded");
 
 const file = document.getElementById("file");
 const cropBtn = document.getElementById("crop-btn");
@@ -40,9 +39,8 @@ file.addEventListener("change", loadImage);
 
 
 const handleImgMouseDown = (e) => {
-  console.log("mouse down event", e);
   const target = e.target;
-  imgState.mouseDownCoordinates = { x: e.x, y: e.y };
+  imgState.mouseDownCoordinates = { x: e.offsetX, y: e.offsetY };
   switch (target.id) {
     case "img":
       imgState.selAction = "draw";
@@ -74,7 +72,6 @@ const handleImgMouseDown = (e) => {
 
 
 const handleImgMouseMove = (e) => {
-  console.log(`mouse ${imgState.mouseDownCoordinates ? "drag" : "move"} event`, e);
   if (imgState.mouseDownCoordinates) {
     switch (imgState.selAction) {
       case "draw":
@@ -86,6 +83,15 @@ const handleImgMouseMove = (e) => {
       case "resize-top":
         resizeSelBoxTop(e);
         break;
+      case "resize-right":
+        resizeSelBoxRight(e);
+        break;
+      case "resize-bottom":
+        resizeSelBoxBottom(e);
+        break;
+      case "resize-left":
+        resizeSelBoxLeft(e);
+        break;
       default:
         console.log("handleImgMouseMove default case, should never happen");
         break;
@@ -94,8 +100,6 @@ const handleImgMouseMove = (e) => {
 };
 
 const handleImgMouseUp = (e) => {
-  console.log("mouse up event", e);
-
   imgState.mouseDownCoordinates = null;
   imgState.selAction = null;
   imgState.selBoxDimmensions = {
@@ -106,24 +110,25 @@ const handleImgMouseUp = (e) => {
     x: imgSelBox.offsetLeft,
     y: imgSelBox.offsetTop,
   };
+  console.log("handleImgMouseUp", imgState);
+  
 }
 
 const drawSelBox = (e) => {
+  console.log(e.target);
+  
   const mouseDownCoordinates = imgState.mouseDownCoordinates;
-  const dx = e.x - mouseDownCoordinates.x;
-  const dy = e.y - mouseDownCoordinates.y;
+  const dx = e.offsetX - mouseDownCoordinates.x;
+  const dy = e.offsetY - mouseDownCoordinates.y;
   imgSelBox.style.display = "block";
   imgSelBox.style.width = `${Math.abs(dx)}px`;
   imgSelBox.style.height = `${Math.abs(dy)}px`;
-  imgSelBox.style.left = `${Math.min(mouseDownCoordinates.x, e.x)}px`;
-  imgSelBox.style.top = `${Math.min(mouseDownCoordinates.y, e.y)}px`;
+  imgSelBox.style.left = `${Math.min(mouseDownCoordinates.x, e.offsetX)}px`;
+  imgSelBox.style.top = `${Math.min(mouseDownCoordinates.y, e.offsetY)}px`;
 
 };
 
 const moveSelBox = (e) => {
-  // must be contained inside the img itself
-  console.log("moveSelBox", e.x, e.y);
-  
   const minLeft = img.offsetLeft;
   const minTop = img.offsetTop;
   const maxLeft = img.offsetLeft + img.offsetWidth - imgSelBox.offsetWidth
@@ -136,20 +141,22 @@ const moveSelBox = (e) => {
 };
 
 const resizeSelBoxTop = (e) => {
-  console.log("resize", e.x, e.y);
-
-  imgSelBox.style.top = `${e.y}px`;
-  const dy = mouseDownCoordinates.y - e.y;
-  const currentHeight = parseInt(imgSelBox.style.height);
-  const resizedHeight = currentHeight - dy;
-  console.log(dy, currentHeight, resizedHeight);
-
-  // imgSelBox.style.height = `${currentHeight + dy}px`;
+  imgSelBox.style.top = `${imgState.selBoxPosition.y + e.y - imgState.mouseDownCoordinates.y}px`;
+  imgSelBox.style.height = `${imgState.selBoxDimmensions.height + imgState.mouseDownCoordinates.y - e.y}px`;
 };
 
 const resizeSelBoxRight = (e) => {
-
+  imgSelBox.style.width = `${imgState.selBoxDimmensions.width - imgState.mouseDownCoordinates.x + e.x}px`;
 };
+
+const resizeSelBoxBottom = (e) => {
+  imgSelBox.style.height = `${imgState.selBoxDimmensions.height - imgState.mouseDownCoordinates.y + e.y}px`;
+}
+
+const resizeSelBoxLeft = (e) => {
+  imgSelBox.style.left = `${imgState.selBoxPosition.x + e.x - imgState.mouseDownCoordinates.x}px`;
+  imgSelBox.style.width = `${imgState.selBoxDimmensions.width + imgState.mouseDownCoordinates.x - e.x}px`;
+}
 
 const cropImage = () => {
   if (imgSelBox.style.display === "block") {
@@ -171,7 +178,7 @@ document.addEventListener("mouseup", handleImgMouseUp);
 cropBtn.addEventListener("click", cropImage);
 
 // debug image loader
-const imagePath = "img.jpg"
+const imagePath = "small.jpg"
 const img = document.createElement("img");
 img.id = "img";
 img.src = imagePath;

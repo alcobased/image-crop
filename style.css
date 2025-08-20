@@ -1,40 +1,53 @@
-/* reset */
-* {
+html, body {
     margin: 0;
     padding: 0;
+    height: 100vh;
+    overflow: hidden; /* Prevent scrolling if content overflows */
+  }
+  
+  main {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
     box-sizing: border-box;
-}
-
-/* body */
-body {
+  }
+  
+  #controls {
+    padding: 10px;
+    background-color: #f0f0f0;
+    flex-shrink: 0; /* Prevent controls from shrinking */
+  }
+  
+  #img-container {
+    flex-grow: 1;
+    position: relative;
+    overflow: hidden;
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
-    background-color: #333;
-}
-
-img {
+    background-color: #555;
+  }
+  
+  #img-container img {
     max-width: 100%;
     max-height: 100%;
-    object-fit: cover;
-    object-position: center;
-    cursor: crosshair;
+    object-fit: contain;
     user-select: none;
-    transition: all 0.3s ease-in-out;
-}
+  }
+  
 
 #img-sel-box {
     display: none;
     position: absolute;
     border: 1px dashed grey;
+    background-color: rgba(255, 255, 255, 0.2);
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
     cursor: crosshair;
 }
 
 #img-sel-center-marker {
-    width: 100px;
-    height: 100px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
     top: 50%;
     left: 50%;
